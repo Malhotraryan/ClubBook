@@ -14,6 +14,7 @@ export type Room = {
 
 type RoomCardProps = {
   room: Room;
+  slotQuery?: string;
 };
 
 const statusStyles: Record<RoomStatus, string> = {
@@ -26,7 +27,7 @@ const statusLabels: Record<RoomStatus, string> = {
   MAINTENANCE: "Under Maintenance",
 };
 
-export default function RoomCard({ room }: RoomCardProps) {
+export default function RoomCard({ room, slotQuery }: RoomCardProps) {
   return (
     <div className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-all hover:border-blue-200 hover:shadow-md">
       <div className="flex items-start justify-between gap-3">
@@ -82,6 +83,7 @@ export default function RoomCard({ room }: RoomCardProps) {
         </div>
       )}
 
+      {slotQuery && sessionStorage.getItem("role") !== "ADMIN" && <Link className="cb-link" to={`/book?${slotQuery}&roomId=${encodeURIComponent(room.id)}`}>Request this room →</Link>}
       <Link
         to={`/rooms/${encodeURIComponent(room.id)}`}
         className="mt-4 block w-full rounded-md border border-slate-300 py-2 text-center text-sm font-semibold text-slate-700 transition-colors hover:border-blue-600 hover:text-blue-600"

@@ -11,7 +11,7 @@ export default function ProtectedRoute({
   const role = sessionStorage.getItem("role");
 
   if (!token) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" replace state={{ returnTo: window.location.pathname + window.location.search }} />;
   }
 
   if (role !== allowedRole) {

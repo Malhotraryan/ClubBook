@@ -1,8 +1,6 @@
-
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../api";
-import LogoutButton from "../components/LogoutButton";
 
 interface Booking {
   id: string;
@@ -59,10 +57,6 @@ export default function AdminDashboard() {
     (event) => event.status === "PENDING"
   ).length;
 
-  const totalClubs = new Set(
-    bookings.map((booking) => booking.clubName).filter(Boolean)
-  ).size;
-
   const statusStyles = {
     PENDING: "bg-amber-50 text-amber-700",
     APPROVED: "bg-green-50 text-green-700",
@@ -77,6 +71,7 @@ export default function AdminDashboard() {
           <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
             Admin Dashboard
           </h1>
+          <Link className="cb-link" to="/admin/rooms">Manage room catalogue →</Link>
           <p className="mt-2 text-slate-600">
             Manage club bookings, events and approvals.
           </p>

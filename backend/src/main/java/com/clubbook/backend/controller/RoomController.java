@@ -58,4 +58,10 @@ public class RoomController {
     public Room addRoom(@RequestBody Room room) {
         return roomService.addRoom(room);
     }
+
+    @GetMapping("/api/rooms/available")
+    public List<Room> available(@RequestParam String date, @RequestParam String startTime,
+                                @RequestParam String endTime, @RequestParam int attendees) {
+        return roomService.available(date, startTime, endTime, attendees);
+    }
 }

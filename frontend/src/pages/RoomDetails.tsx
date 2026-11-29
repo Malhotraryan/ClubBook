@@ -34,12 +34,7 @@ export default function RoomDetails() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-        if (!id) {
-            setError("Room ID is missing.");
-            setLoading(false);
-            return;
-        }
-
+        if (!id) return;
         const roomId = id;
 
         async function loadRoomDetails() {

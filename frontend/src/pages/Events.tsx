@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { apiFetch } from "../api";
@@ -27,11 +26,12 @@ export default function Events() {
 
   const fetchEvents = useCallback(async () => {
     try {
-      setLoading(true);
-      setError("");
+
+
 
       const response = await apiFetch("/api/events");
       const data: EventItem[] = await response.json();
+      setError("");
 
       // Display approved events only
       setEvents(
@@ -49,6 +49,8 @@ export default function Events() {
   }, []);
 
   useEffect(() => {
+    // State updates occur after the HTTP request settles.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchEvents();
   }, [fetchEvents, location.key]);
 
@@ -72,7 +74,7 @@ export default function Events() {
             Campus Events
           </h1>
           <p className="mt-2 text-slate-600">
-            Explore upcoming events organized by campus clubs.
+            Explore approved events organized by campus clubs. <Link className="text-blue-700 underline" to="/directory?view=clubs">Browse all clubs</Link>
           </p>
         </div>
 

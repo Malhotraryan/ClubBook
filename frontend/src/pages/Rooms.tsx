@@ -1,104 +1,41 @@
-
 import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import RoomCard, { type Room } from "../components/rooms/RoomCard";
+import SlotSearch from "../components/SlotSearch";
+import { apiFetch } from "../api";
 
 export default function Rooms() {
+  const [params] = useSearchParams();
+  return <RoomResults key={params.toString()} query={params.toString()} />;
+}
+
+function RoomResults({ query }: { query: string }) {
   const [rooms, setRooms] = useState<Room[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [minCapacity, setMinCapacity] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [term, setTerm] = useState("");
+  const [seats, setSeats] = useState("");
   const [error, setError] = useState("");
-
+  const [loading, setLoading] = useState(true);
   useEffect(() => {
-    fetch("http://localhost:8080/api/rooms")
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Failed to fetch rooms");
-        }
-
-        return response.json();
-      })
-      .then((data: Room[]) => {
-        setRooms(data);
-      })
-      .catch((error) => {
-        console.error("Error fetching rooms:", error);
-        setError("Unable to load rooms. Please try again.");
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-  }, []);
-
-  const filteredRooms = rooms.filter((room) => {
-    const query = searchTerm.trim().toLowerCase();
-
-    const matchesSearch =
-      query === "" ||
-      room.name.toLowerCase().includes(query) ||
-      room.building.toLowerCase().includes(query);
-
-    const capacityValue = Number(minCapacity);
-
-    const matchesCapacity =
-      minCapacity === "" || room.capacity >= capacityValue;
-
-    return matchesSearch && matchesCapacity;
-  });
-
-  return (
-    <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-      <div className="max-w-2xl">
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-          Available Rooms
-        </h1>
-
-        <p className="mt-4 text-lg text-slate-600">
-          Browse classrooms and lecture halls available for your club's next
-          meeting, workshop, or event.
-        </p>
-      </div>
-
-      <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
-        <input
-          type="text"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="Search by room name or building"
-          className="w-full rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 sm:max-w-xs"
-        />
-
-        <input
-          type="number"
-          min={0}
-          value={minCapacity}
-          onChange={(e) => setMinCapacity(e.target.value)}
-          placeholder="Minimum capacity"
-          className="w-full rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 sm:max-w-[180px]"
-        />
-      </div>
-
-      {loading ? (
-        <p className="mt-10 text-slate-600">
-          Loading rooms...
-        </p>
-      ) : error ? (
-        <p className="mt-10 text-red-600">
-          {error}
-        </p>
-      ) : filteredRooms.length > 0 ? (
-        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filteredRooms.map((room) => (
-            <RoomCard key={room.id} room={room} />
-          ))}
-        </div>
-      ) : (
-        <div className="mt-10 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-6 py-16 text-center">
-          <p className="text-base font-medium text-slate-600">
-            No rooms match your current filters.
-          </p>
-        </div>
-      )}
-    </section>
-  );
+    const controller = new AbortController();
+    apiFetch(query ? "/api/rooms/available?" + query : "/api/rooms", { signal: controller.signal })
+      .then(response => response.json()).then(data => { if (!controller.signal.aborted) setRooms(data); })
+      .catch(err => { if (!controller.signal.aborted) setError(err.message); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [query]);
+  const filtered = rooms.filter(room => room.capacity >= Number(seats)
+    && (room.name + " " + room.building).toLowerCase().includes(term.trim().toLowerCase()));
+  return <section className="catalogue">
+    <div className="catalogue-intro"><div><h1>Room directory</h1><p>Explore campus rooms or check a specific time slot.</p></div><SlotSearch /></div>
+    <div className="directory-tools">
+      <label>Room or building<input type="search" value={term} onChange={e => setTerm(e.target.value)} placeholder="Search the directory" /></label>
+      <label>Minimum seats<input type="number" min="0" value={seats} onChange={e => setSeats(e.target.value)} placeholder="Any capacity" /></label>
+      {query && <Link className="cb-link" to="/rooms">Clear time slot</Link>}
+    </div>
+    {loading ? <p role="status">Checking rooms…</p> : error ? <p role="alert">{error}</p> :
+      <><h2 className="result-title">{filtered.length} {filtered.length === 1 ? "room" : "rooms"} {query ? "available for this slot" : "in the directory"}</h2>
+      {filtered.length === 0 && <p>Try another time, a smaller group or a different building.</p>}
+      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{filtered.map(room =>
+        <RoomCard key={room.id} room={room} slotQuery={query} />)}</div></>}
+  </section>;
 }

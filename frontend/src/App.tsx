@@ -2,6 +2,7 @@ import { Routes, Route } from "react-router-dom";
 import Layout from "./components/layout/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
 
+import Directory from "./pages/Directory";
 import Home from "./pages/Home";
 import Rooms from "./pages/Rooms";
 import RoomDetails from "./pages/RoomDetails";
@@ -12,6 +13,7 @@ import Dashboard from "./pages/Dashboard";
 import AdminBookings from "./pages/AdminBookings";
 import AdminDashboard from "./pages/AdminDashboard";
 import CreateEvent from "./pages/CreateEvent";
+import AdminRooms from "./pages/AdminRooms";
 import AdminEvents from "./pages/AdminEvents";
 
 function App() {
@@ -22,6 +24,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/rooms" element={<Rooms />} />
         <Route path="/rooms/:id" element={<RoomDetails />} />
+        <Route path="/directory" element={<Directory />} />
         <Route path="/events" element={<Events />} />
         <Route path="/login" element={<Login />} />
 
@@ -36,6 +39,7 @@ function App() {
         <Route element={<ProtectedRoute allowedRole="ADMIN" />}>
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/bookings" element={<AdminBookings />} />
+          <Route path="/admin/rooms" element={<AdminRooms />} />
           <Route path="/admin/events" element={<AdminEvents />} />
         </Route>
       </Route>

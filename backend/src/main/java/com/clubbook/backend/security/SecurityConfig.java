@@ -1,4 +1,3 @@
-
 package com.clubbook.backend.security;
 
 import org.springframework.context.annotation.Bean;
@@ -108,8 +107,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/register").hasRole("ADMIN")
 
                         // Public access
-                        .requestMatchers("/api/rooms/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/events").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/rooms/**").permitAll()
+                        .requestMatchers("/api/rooms/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/events", "/api/directory").permitAll()
 
                         // CLUB-only operations
                         .requestMatchers(HttpMethod.POST, "/api/bookings")
@@ -144,7 +144,8 @@ public class SecurityConfig {
                         .hasRole("ADMIN")
 
                         // Everything else requires authentication
-                        .anyRequest().authenticated()
+                        .requestMatchers("/api/**").authenticated()
+                        .anyRequest().permitAll()
                 )
 
                 .formLogin(form -> form.disable())

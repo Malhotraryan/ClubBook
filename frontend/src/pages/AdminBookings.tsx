@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { apiFetch } from "../api";
 
@@ -23,6 +22,7 @@ interface Room {
 
 export default function AdminBookings() {
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [linked, setLinked] = useState<Set<string>>(new Set());
   const [rooms, setRooms] = useState<Room[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -31,11 +31,12 @@ export default function AdminBookings() {
   // Fetch pending bookings and rooms
   const fetchData = async () => {
     try {
-      setError("");
 
-      const [bookingResponse, roomResponse] = await Promise.all([
+
+      const [bookingResponse, roomResponse, eventResponse] = await Promise.all([
         apiFetch("/api/bookings/pending"),
-        fetch("http://localhost:8080/api/rooms"),
+        fetch("/api/rooms"),
+        apiFetch("/api/events/all"),
       ]);
 
       if (!roomResponse.ok) {
@@ -43,8 +44,11 @@ export default function AdminBookings() {
       }
 
       const bookingData: Booking[] = await bookingResponse.json();
+      setError("");
       const roomData: Room[] = await roomResponse.json();
 
+      const events: { bookingId: string }[] = await eventResponse.json();
+      setLinked(new Set(events.map(event => event.bookingId)));
       setBookings(bookingData);
       setRooms(roomData);
     } catch (error) {
@@ -60,6 +64,8 @@ export default function AdminBookings() {
   };
 
   useEffect(() => {
+    // State updates occur after the HTTP request settles.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchData();
   }, []);
 
@@ -188,7 +194,7 @@ export default function AdminBookings() {
                   </p>
                 </div>
 
-                <div className="mt-6 flex gap-3">
+                {linked.has(booking.id) ? <a className="cb-link" href="/admin/events">Review event and booking together →</a> : <div className="mt-6 flex gap-3">
                   <button
                     type="button"
                     disabled={actionLoadingId !== ""}
@@ -214,7 +220,7 @@ export default function AdminBookings() {
                       ? "Processing..."
                       : "Reject"}
                   </button>
-                </div>
+                </div>}
               </div>
             ))}
           </div>

@@ -1,4 +1,4 @@
-
+import { apiFetch } from "../api";
 import {
   useEffect,
   useState,
@@ -27,7 +27,7 @@ type EventForm = {
 const initialForm: EventForm = {
   title: "",
   description: "",
-  clubName: "",
+  clubName: sessionStorage.getItem("clubName") || "",
   roomId: "",
   date: "",
   startTime: "",
@@ -35,13 +35,13 @@ const initialForm: EventForm = {
   expectedAttendees: "",
 };
 
-const ROOMS_API = "http://localhost:8080/api/rooms";
+const ROOMS_API = "/api/rooms";
 const EVENTS_API =
-  "http://localhost:8080/api/events/create-with-booking";
+  "/api/events/create-with-booking";
 
 export default function CreateEvent() {
   const [rooms, setRooms] = useState<Room[]>([]);
-  const [formData, setFormData] = useState<EventForm>(initialForm);
+  const [formData, setFormData] = useState<EventForm>({...initialForm, clubName: sessionStorage.getItem("clubName") || ""});
 
   const [loadingRooms, setLoadingRooms] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -145,37 +145,13 @@ export default function CreateEvent() {
         },
       };
 
-      // Get JWT token from browser session storage
-      const token = sessionStorage.getItem("token");
-
-      if (!token) {
-        throw new Error(
-          "Please login again. Authentication token not found."
-        );
-      }
-
-      // Send event request with JWT authentication
-      const response = await fetch(EVENTS_API, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(requestData),
-      });
-
-      if (!response.ok) {
-        const message = await response.text();
-        throw new Error(
-          message || `Request failed: ${response.status}`
-        );
-      }
+      await apiFetch(EVENTS_API, { method: "POST", body: JSON.stringify(requestData) });
 
       setSuccess(
         "Event and room booking request submitted successfully! Both are pending admin approval."
       );
 
-      setFormData(initialForm);
+      setFormData({...initialForm, clubName: sessionStorage.getItem("clubName") || ""});
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Something went wrong."
@@ -265,7 +241,7 @@ export default function CreateEvent() {
                 </label>
 
                 <input
-                  name="clubName"
+                  name="clubName" readOnly
                   value={formData.clubName}
                   onChange={handleChange}
                   required

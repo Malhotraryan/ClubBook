@@ -1,4 +1,3 @@
-
 package com.clubbook.backend.service;
 
 import com.clubbook.backend.Event;
@@ -77,26 +76,12 @@ public class EventService {
         event.setClubName(user.getClubName());
         booking.setClubName(user.getClubName());
 
-        // Both records must contain matching information
-        if (event.getClubName() == null
-                || !event.getClubName().equals(booking.getClubName())
-                || !event.getDate().equals(booking.getDate())
-                || !event.getStartTime().equals(booking.getStartTime())
-                || !event.getEndTime().equals(booking.getEndTime())
-                || event.getExpectedAttendees() != booking.getAttendees()) {
-
-            throw new IllegalArgumentException(
-                    "Event and booking details must match!");
-        }
-
-        // Generate IDs on the backend
-        booking.setId(UUID.randomUUID().toString());
-        event.setId(UUID.randomUUID().toString());
-
-        // Create the room booking using existing validation
         Booking savedBooking = bookingService.createBooking(booking, email);
-
-        // Connect the event to the newly created booking
+        event.setDate(savedBooking.getDate());
+        event.setStartTime(savedBooking.getStartTime());
+        event.setEndTime(savedBooking.getEndTime());
+        event.setExpectedAttendees(savedBooking.getAttendees());
+        event.setId(UUID.randomUUID().toString());
         event.setBookingId(savedBooking.getId());
         event.setStatus(EventStatus.PENDING);
 
@@ -162,22 +147,7 @@ public class EventService {
                 .orElseThrow(() ->
                         new IllegalArgumentException("Event not found!"));
 
-        Booking booking = bookingRepository.findById(event.getBookingId())
-                .orElseThrow(() ->
-                        new IllegalArgumentException("Associated booking not found!"));
-
-        if (newStatus == EventStatus.APPROVED) {
-            bookingService.updateBookingStatus(
-                    booking.getId(),
-                    BookingStatus.APPROVED
-            );
-        } else if (newStatus == EventStatus.REJECTED) {
-            bookingService.updateBookingStatus(
-                    booking.getId(),
-                    BookingStatus.REJECTED
-            );
-        }
-
+        bookingService.decide(event.getBookingId(), BookingStatus.valueOf(newStatus.name()));
         event.setStatus(newStatus);
 
         return eventRepository.save(event);

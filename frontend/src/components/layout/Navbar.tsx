@@ -25,6 +25,8 @@ export default function Navbar() {
   const navLinks: NavLinkItem[] = [
     { label: "Home", to: "/" },
     { label: "Rooms", to: "/rooms" },
+    { label: "Clubs", to: "/directory?view=clubs" },
+    { label: "Directory", to: "/directory" },
     { label: "Events", to: "/events" },
   ];
 
@@ -59,7 +61,7 @@ export default function Navbar() {
 
   // Re-read session information when the route changes
   // so Navbar reflects the latest login/logout state.
-  const currentPath = location.pathname;
+  const currentPath = location.pathname + location.search;
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200 bg-white/90 backdrop-blur-sm">
