@@ -1,6 +1,5 @@
-
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { apiFetch } from "../api";
 
 interface Room {
@@ -11,7 +10,7 @@ interface Room {
 }
 
 export default function Book() {
-  const navigate = useNavigate();
+
 
   const role = sessionStorage.getItem("role");
   const clubName = sessionStorage.getItem("clubName") || "";
@@ -22,26 +21,16 @@ export default function Book() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState(() => ({
     purpose: "",
-    roomId: "",
-    date: "",
-    startTime: "",
-    endTime: "",
-    attendees: "",
-  });
+    roomId: new URLSearchParams(window.location.search).get("roomId") || "",
+    date: new URLSearchParams(window.location.search).get("date") || "",
+    startTime: new URLSearchParams(window.location.search).get("startTime") || "",
+    endTime: new URLSearchParams(window.location.search).get("endTime") || "",
+    attendees: new URLSearchParams(window.location.search).get("attendees") || "",
+  }));
 
   useEffect(() => {
-    if (!sessionStorage.getItem("token")) {
-      navigate("/login");
-      return;
-    }
-
-    if (role !== "CLUB") {
-      setLoading(false);
-      return;
-    }
-
     const fetchRooms = async () => {
       try {
         const response = await apiFetch("/api/rooms");
@@ -57,7 +46,7 @@ export default function Book() {
     };
 
     fetchRooms();
-  }, [navigate, role]);
+  }, []);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -111,7 +100,6 @@ export default function Book() {
 
     try {
       const bookingData = {
-        id: crypto.randomUUID(),
         clubName,
         purpose: formData.purpose.trim(),
         roomId: formData.roomId,

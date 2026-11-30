@@ -1,6 +1,5 @@
-
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 interface LoginResponse {
   token: string;
@@ -12,12 +11,14 @@ interface LoginResponse {
 
 export default function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   });
 
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -32,16 +33,16 @@ export default function Login() {
     setError("");
 
     try {
-      const response = await fetch("http://localhost:8080/api/auth/login", {
+      const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, email: formData.email.trim() }),
       });
 
       if (!response.ok) {
-        throw new Error("Invalid email or password.");
+        throw new Error(response.status >= 500 ? "The server is unavailable. Please try again." : "Invalid email or password.");
       }
 
       const data: LoginResponse = await response.json();
@@ -56,7 +57,8 @@ export default function Login() {
       if (data.role === "ADMIN") {
         navigate("/admin");
       } else {
-        navigate("/dashboard");
+        const next = location.state?.returnTo;
+        navigate(typeof next === "string" && /^\/(?:book|create-event|dashboard)(?:\?|$)/.test(next) ? next : "/dashboard");
       }
     } catch (err) {
       setError(
@@ -99,16 +101,29 @@ export default function Login() {
           <label htmlFor="password" className="block text-sm font-medium text-slate-700">
             Password
           </label>
+          <div className="relative mt-2">
           <input
             id="password"
             name="password"
-            type="password"
+            type={showPassword ? "text" : "password"}
+            autoComplete="current-password"
             required
             value={formData.password}
             onChange={handleChange}
             placeholder="Enter your password"
-            className="mt-2 w-full rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+            className="w-full rounded-md border border-slate-300 pl-4 pr-12 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
           />
+            <button type="button" aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-controls="password" onMouseDown={event => event.preventDefault()}
+              onClick={() => setShowPassword(visible => !visible)}
+              className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-md text-slate-600 hover:text-blue-700">
+              <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                <circle cx="12" cy="12" r="3" />
+                {showPassword && <path d="m3 3 18 18" />}
+              </svg>
+            </button>
+          </div>
         </div>
 
         {error && (

@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "../api";
 
@@ -24,11 +23,12 @@ export default function AdminEvents() {
   // Fetch all pending events
   const loadEvents = useCallback(async () => {
     try {
-      setError("");
+
 
       const response = await apiFetch("/api/events/pending");
 
       const data: Event[] = await response.json();
+      setError("");
       setEvents(data);
     } catch (err) {
       console.error("Admin events error:", err);
@@ -44,6 +44,8 @@ export default function AdminEvents() {
   }, []);
 
   useEffect(() => {
+    // State updates occur after the HTTP request settles.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadEvents();
   }, [loadEvents]);
 
@@ -197,7 +199,7 @@ export default function AdminEvents() {
                   >
                     {actionId === event.id
                       ? "Processing..."
-                      : "Approve"}
+                      : "Approve both"}
                   </button>
 
                   <button
@@ -209,7 +211,7 @@ export default function AdminEvents() {
                   >
                     {actionId === event.id
                       ? "Processing..."
-                      : "Reject"}
+                      : "Reject both"}
                   </button>
                 </div>
               </div>

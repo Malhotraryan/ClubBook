@@ -1,7 +1,6 @@
-
+import PortalProfile from "../components/ClubProfile";
 import { useEffect, useState } from "react";
 import { apiFetch } from "../api";
-import LogoutButton from "../components/LogoutButton";
 
 interface Booking {
   id: string;
@@ -105,6 +104,7 @@ export default function Dashboard() {
         </div>
       </div>
 
+      <PortalProfile />
       {loading ? (
         <p className="mt-10 text-slate-600">Loading dashboard...</p>
       ) : error ? (
